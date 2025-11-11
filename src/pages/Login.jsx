@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import api from "../api/axios";
@@ -12,39 +12,60 @@ export default function Login() {
     register,
     handleSubmit,
     formState: { errors },
-    watch,
   } = useForm();
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const password = watch("senha");
+  const [usernameText, setUsernameText] = useState("");
+  //sempre que a tela carrega é executado
+  useEffect(() => {
+    fetch("http://localhost:8080/usuarios")
+      .then(response => response.json())
+      .then(data => { console.log(data) })
+  }, []);
+
+
 
   const onSubmit = async (dados) => {
     setIsLoading(true);
     try {
       if (isLogin) {
-        const res = await api.post("/auth/login", dados);
-        const token = res.data.token;
-        salvarToken(token);
-        toast.success("Login realizado com sucesso!");
-        navigate("/admin");
+        console.log(usernameText)
+        fetch("http://localhost:8080/usuarios")
+          .then(response => response.json())
+          .then(data => {
+            console.log(data)
+            const valido = data.some((usuario) => usernameText === usuario.email)
+            console.log(valido)
+            if (valido) {
+              toast.success("Login realizado com sucesso!");
+              navigate("/home");
+            }else{
+              toast.error("Email ou senha incorretos, verifique e tente novamente!")
+            }
+          })
+
+        // const res = await api.post("/usuarios", dados);
+        // const token = res.data.token;
+        // salvarToken(token);
+        // toast.success("Login realizado com sucesso!");
+        // navigate("/admin");
       } else {
-        // Cadastro - remove confirmarSenha antes de enviar
-        const { confirmarSenha, ...dadosCadastro } = dados;
+        console.log("Dados sendo enviados para cadastro:", dados);
 
-        console.log("Dados sendo enviados para cadastro:", dadosCadastro);
-
-        const res = await api.post("/auth/cadastro", dadosCadastro);
-
-        console.log("Resposta do cadastro:", res.data);
-
-        toast.success(
-          "Cadastro realizado com sucesso! Faça login para continuar."
-        );
-        setIsLogin(true);
+        try {
+          const res = await api.post("/usuarios", dados);
+          console.log("Resposta do cadastro:", res.data);
+          toast.success(
+            "Cadastro realizado com sucesso! Faça login para continuar."
+          );
+          setIsLogin(true);
+        } catch (cadastroError) {
+          console.error("Erro no cadastro:", cadastroError);
+          throw cadastroError; // Re-lança o erro para ser capturado no catch externo
+        }
       }
     } catch (err) {
       console.error("Erro completo:", err);
@@ -77,7 +98,7 @@ export default function Login() {
     <div className="login-container">
       <div className="login-card fade-in">
         <div className="login-header">
-          <h1 className="login-title">Canela De Velho</h1>
+          <h1 className="login-title">Canela de velho</h1>
           <p className="login-subtitle">
             {isLogin ? "Bem-vindo de volta!" : "Crie sua conta"}
           </p>
@@ -137,6 +158,10 @@ export default function Login() {
                   message: "Email inválido",
                 },
               })}
+              onChange={(event) => {
+                setUsernameText(event.target.value)
+
+              }}
               placeholder="seu@email.com"
             />
             {errors.email && (
@@ -156,8 +181,8 @@ export default function Login() {
                 {...register("senha", {
                   required: "Senha é obrigatória",
                   minLength: {
-                    value: 6,
-                    message: "Senha deve ter pelo menos 6 caracteres",
+                    value: 4,
+                    message: "Senha deve ter pelo menos 4 caracteres",
                   },
                 })}
                 placeholder="Digite sua senha"
@@ -174,39 +199,6 @@ export default function Login() {
               <span className="error-message">{errors.senha.message}</span>
             )}
           </div>
-
-          {!isLogin && (
-            <div className="form-group">
-              <label className="form-label">
-                <FaLock className="form-icon" />
-                Confirmar Senha
-              </label>
-              <div className="password-input-wrapper">
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  className={`input ${errors.confirmarSenha ? "error" : ""}`}
-                  {...register("confirmarSenha", {
-                    required: !isLogin && "Confirmação de senha é obrigatória",
-                    validate: (value) =>
-                      value === password || "As senhas não coincidem",
-                  })}
-                  placeholder="Confirme sua senha"
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
-              {errors.confirmarSenha && (
-                <span className="error-message">
-                  {errors.confirmarSenha.message}
-                </span>
-              )}
-            </div>
-          )}
 
           <button
             type="submit"

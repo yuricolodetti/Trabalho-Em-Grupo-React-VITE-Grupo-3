@@ -61,6 +61,24 @@
   line-height: 1.2;
 }
 
+.produto-imagem-container {
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(139, 69, 19, 0.02);
+}
+
+.produto-imagem {
+  max-width: 100%;
+  max-height: 500px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
 .produto-detalhes-content {
   display: grid;
   grid-template-columns: 1fr 350px;

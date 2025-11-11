@@ -80,6 +80,20 @@ export default function Produto() {
           <h1 className="produto-detalhes-nome">{produto.nome}</h1>
         </div>
 
+        {produto.url && (
+          <div className="produto-imagem-container card">
+            <img
+              src={produto.url}
+              alt={produto.nome}
+              className="produto-imagem"
+              onError={(e) => {
+                console.error("Erro ao carregar imagem:", produto.url);
+                e.target.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
+
         <div className="produto-detalhes-content">
           <div className="produto-detalhes-info card">
             <div className="produto-detalhes-section">
